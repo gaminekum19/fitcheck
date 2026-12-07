@@ -1,26 +1,87 @@
 # FitCheck
 
-Your AI fashion stylist and smart shopping assistant.
+**An AI fashion stylist and smart shopping assistant.** Upload a photo, and FitCheck estimates your body shape and skin undertone, builds complete outfits for the occasion you choose, explains why each one suits you, and links you to real products you can buy.
 
-| Part | Tech | Folder |
-|---|---|---|
-| Frontend | React + Vite + TypeScript, Tailwind CSS, Framer Motion, Lucide, React Router | `frontend/` |
-| Backend | Python 3.11 + FastAPI + Pydantic | `backend/` |
-| Database, auth, storage | Supabase (Module 2) | `supabase/` |
+![FitCheck home page](docs/home.jpg)
 
-## Build status
+## What FitCheck does
 
-| Module | What | Status |
-|---|---|---|
-| 1 | Project skeleton, design system, landing page, backend health check | Done |
-| 2 | Supabase database, Row Level Security, sign up / log in | Done |
-| 3 | Photo upload, body-shape and undertone estimation (MediaPipe, OpenCV) | Done; heuristics, test with your own photos |
-| 4 | Fashion profile review, corrections, style / occasion selection | Done |
-| 5 | Outfit recommendation rules engine (Gemini explanations optional, not set up) | Done |
-| 6 | FitCheck Picks: real Meesho affiliate products matched to each look; Discover shop | Done for Meesho. Cross-platform price comparison needs Flipkart/Amazon affiliate feeds |
-| 7 | Admin panel | Dropped: products are managed in `backend/app/catalogue/products.csv` |
-| 8 | Dashboard, saved looks, history, delete my data, delete my account | Done |
-| 9 | Deploy: Render (backend, Docker) + Cloudflare Pages (frontend) | Config ready, see below |
+1. **Reads your silhouette and colouring.** Upload a full-body photo and/or a selfie. Computer vision estimates your body-shape category (pear, hourglass, rectangle, apple, inverted triangle) and your skin undertone (warm, cool, neutral), and builds a personal colour palette. If a photo is too dark, blurry or badly framed, it says "uncertain" instead of guessing.
+2. **Learns what you like.** You review and correct the results, then add the colours you love, things you never wear, how much coverage you prefer, your sizes and your budget.
+3. **Styles you for the occasion.** Pick party, casual, formal, date, travel, winter, summer, traditional, or type your own ("cousin's haldi", "job interview"). FitCheck builds three complete outfits: top, bottom or dress, layer, shoes and accessories, each with the colour to wear it in.
+4. **Explains every choice.** Each look says why it works for *your* shape and palette ("a wrap waist balances a pear shape", "rust flatters warm undertones") plus a styling tip. Reasons are only shown when they're actually true for you.
+5. **Shows real products to buy.** Each piece is matched to real products from the FitCheck catalogue by category, colour, body shape, occasion and budget. Every product shows its photo, name, price and a direct link to the product page.
+6. **Remembers your style.** Save looks you like, browse your history, see your style dashboard, and delete your data or your whole account whenever you want.
+
+![Photo analysis](docs/analyze.jpg)
+
+## Features
+
+| Area | What you get |
+|---|---|
+| **Analyze** | Body-shape and undertone estimation from photos, with confidence and plain-language reasons. Photos are processed in memory and never stored. |
+| **Looks** | Three outfits per occasion, refreshable ("show other ideas"), filtered by your dislikes and coverage, coloured from your palette, with a FitCheck Pick for each piece. |
+| **Discover** | Browse every product in the catalogue, filter by category and who it's for, sorted cheapest first. |
+| **Profile** | Style dashboard, saved looks, past looks history, delete my data, delete my account. |
+| **Accounts** | Email sign-up and log-in with Supabase Auth. Each user can only ever see their own data (Postgres Row Level Security). |
+
+![Profile dashboard](docs/profile.jpg)
+
+## How it works
+
+```mermaid
+flowchart LR
+  U[Browser<br/>React + Vite] -- photos --> A[FastAPI backend]
+  A -- MediaPipe + OpenCV --> V[Body shape<br/>Undertone + palette]
+  U -- occasion --> A
+  A -- rules engine --> R[3 outfits + reasons]
+  R -- matcher --> P[(Product catalogue)]
+  A <-- user's own token, RLS --> S[(Supabase<br/>Postgres + Auth)]
+  U <-- sign-in --> S
+```
+
+- **Computer vision** (`backend/app/vision/`): MediaPipe Pose and a person mask measure silhouette width at bust, waist and hip height; the ratios map to a body-shape category. MediaPipe face detection samples cheek skin, corrects for the photo's colour cast and reads the hue angle in CIELAB to estimate undertone.
+- **Recommendation engine** (`backend/app/recommend/`): outfit formulas per occasion, scored against body-shape rules, colour preferences, dislikes and coverage. Deterministic and explainable, no paid AI API needed.
+- **Product matching** (`backend/app/catalogue/`): every outfit piece is matched to catalogue products by category, colour family, body-shape fit, occasion and budget, without repeating a product across looks. Each match carries its reasons.
+- **Security**: the backend forwards the signed-in user's own token to Supabase, so database rules apply to every request. The server secret key is used for one thing only: deleting the caller's own account.
+
+## Tech stack
+
+- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4, Framer Motion, React Router, Lucide icons
+- **Backend:** Python 3.11, FastAPI, Pydantic, MediaPipe, OpenCV, NumPy, httpx
+- **Database & auth:** Supabase (Postgres, Row Level Security, Auth)
+- **Testing:** pytest (66 backend tests), Postgres RLS tests, Playwright for UI checks
+- **Hosting:** Render (backend, Docker) and Cloudflare Pages (frontend), both free tier
+
+## Project structure
+
+```
+frontend/          React app (pages, motion components, API client)
+backend/app/
+  api/             HTTP endpoints: analysis, recommendations, products, my data
+  vision/          body-shape and undertone estimation
+  recommend/       outfit rules engine
+  catalogue/       product catalogue (products.csv) and matcher
+backend/tests/     pytest suite
+supabase/          SQL migrations and Row Level Security tests
+render.yaml        one-click Render deploy
+```
+
+## Honest limitations
+
+- Body shape and undertone are **estimates** from heuristics, not measurements, and they aren't validated against measured bodies. Users can correct them.
+- Outfit formulas are womenswear today.
+- Products currently come from one store (Meesho). Comparing the same product's price across Flipkart, Amazon and Myntra needs their affiliate data feeds, which aren't connected yet. Prices are as listed when added and may change.
+- Product links are affiliate links: FitCheck may earn a commission and the shopper's price is unchanged.
+- The free backend sleeps when idle, so the first request after a quiet spell takes about a minute.
+
+## Images
+
+Some page images are placeholders. Replace them in `frontend/src/assets/` with photography you have the rights to before a commercial launch.
+
+---
+
+# Developer guide
 
 ## Run it locally (macOS)
 
@@ -61,11 +122,9 @@ cd frontend && npm run build && npm run lint
 
 `.env` and `.env.local` are git-ignored. Only `VITE_*` values reach the browser, so never put the Supabase service-role key or the Gemini key in a `VITE_` variable.
 
-## Images
+## Internals
 
-The hero and tile images are cropped from the approved FitCheck theme board as placeholders. Replace them in `frontend/src/assets/` with photography you have the rights to before a public launch.
-
-## Database (Module 2)
+### Database
 
 Run each file in `supabase/migrations/` once, in order, in Supabase > SQL Editor: `0001_init.sql` creates the tables with Row Level Security, `0002_grants.sql` gives the app access to them.
 
@@ -78,7 +137,7 @@ insert into public.admin_users (user_id)
 select id from auth.users where email = 'you@example.com';
 ```
 
-## Photo analysis (Module 3)
+### Photo analysis
 
 `POST /api/analysis/photo` (signed-in users only) takes `full_body` and/or `selfie` images. Photos are read into memory, analysed and discarded. They are never written to disk, the database, or sent to Gemini.
 
@@ -98,7 +157,7 @@ It returns "uncertain" instead of guessing when no full body is visible, the per
 
 **Undertone** (`backend/app/vision/colour.py`): MediaPipe face detection, skin pixels from both cheeks, median CIELAB hue angle after removing the photo's colour cast (estimated from grey/white areas). Hue ≥ 58° warm, < 50° cool, otherwise neutral. Strongly tinted light returns "uncertain". If a photo has no grey or white areas the cast can't be measured, so coloured lighting can still skew the result.
 
-## Outfit recommendations (Module 5)
+### Outfit recommendations
 
 `POST /api/recommendations` with `{"occasion": "party", "custom_occasion": null, "seed": 0}`. The backend reads the signed-in user's latest body shape, undertone and preferences from Supabase (as that user, so RLS applies), builds 3 outfits with the rules engine in `backend/app/recommend/`, saves them to `outfit_recommendations`, and returns them.
 
@@ -108,19 +167,19 @@ It returns "uncertain" instead of guessing when no full body is visible, the per
 - Custom occasions are matched by keywords (e.g. "haldi" → traditional, "interview" → formal).
 - `seed` rotates ideas for "Show other ideas". No API key is needed.
 
-## Products (Module 6)
+### Products (FitCheck Picks)
 
 FitCheck Picks live in `backend/app/catalogue/products.csv`, one row per real product:
 `id,name,link,image_url,price_inr,category,colour,gender,tags,occasions`. Links must be https.
 Categories: tops, bottoms, skirts, dresses, coords, ethnic, winterwear, footwear, accessories.
 The backend reads the file at start-up, so redeploy (or restart) after editing it.
 
-## Your data (Module 8)
+### Your data
 
 `/api/me/summary`, `/api/me/saved`, `/api/me/history` and `DELETE /api/me/data` run as the signed-in user, so Row Level Security applies.
 `DELETE /api/me/account` removes the login itself and needs `SUPABASE_SERVICE_ROLE_KEY` on the server; without it the button explains that only "Delete my data" is available.
 
-## Deploy (Module 9), free tier
+## Deploy (free tier)
 
 **1. Backend on Render**
 1. render.com > New > Blueprint > pick this GitHub repo. It reads `render.yaml` and builds `backend/Dockerfile`.
