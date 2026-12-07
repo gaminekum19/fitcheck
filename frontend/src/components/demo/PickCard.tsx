@@ -25,6 +25,7 @@ export function PickCard({ x }: { x: Product }) {
           className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-ember px-5 py-2.5 text-sm font-medium text-espresso transition hover:brightness-110">
           View on Meesho <ExternalLink className="size-3.5" aria-hidden />
         </a>
+        <p className="mt-1.5 text-[0.7rem] text-ivory-muted">Affiliate link</p>
       </div>
     </article>
   )

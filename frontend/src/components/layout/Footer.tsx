@@ -25,9 +25,6 @@ export function Footer() {
           </ul>
         </div>
       </div>
-      <p className="border-t border-line px-5 py-5 text-center text-xs text-ivory-muted md:px-10">
-        FitCheck may earn a commission if you purchase through certain links. This does not affect the price you pay.
-      </p>
     </footer>
   )
 }
