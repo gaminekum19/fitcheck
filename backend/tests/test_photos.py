@@ -56,3 +56,12 @@ def test_unsplash_result_is_credited_with_referral_links():
     p = photos._pick_unsplash(data)
     assert p["src"] == "https://images.unsplash.com/x" and p["photographer"] == "Asha" and p["source"] == "Unsplash"
     assert p["photographer_url"].endswith("?utm_source=fitcheck&utm_medium=referral")
+
+
+def test_unsplash_skips_photos_of_the_wrong_garment():
+    def ph(alt, src):
+        return {"urls": {"small": src}, "alt_description": alt, "user": {}, "links": {}}
+    data = {"results": [ph("gold and purple gemstone studded crown", "crown"), ph("woman wearing silver earrings", "silver"),
+                        ph("pair of gold earrings on a table", "gold")]}
+    assert photos._pick_unsplash(data, "gold earrings")["src"] == "gold"
+    assert photos._pick_unsplash({"results": [ph("a crown", "crown")]}, "gold earrings") is None

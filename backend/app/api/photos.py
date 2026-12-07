@@ -36,8 +36,47 @@ def _utm(url: str) -> str:
     return f"{url}{'&' if '?' in url else '?'}{UTM}" if url else ""
 
 
-def _pick_unsplash(data: dict) -> dict | None:
-    for ph in data.get("results") or []:
+# Words a photo's description must contain to count as the right kind of garment.
+GARMENT_WORDS = {
+    "tee": ("t-shirt", "tshirt", "tee", "shirt", "top"), "t-shirt": ("t-shirt", "tshirt", "tee", "shirt", "top"),
+    "shirt": ("shirt", "blouse"), "blouse": ("blouse", "shirt", "top"), "top": ("top", "blouse", "shirt", "tee", "cami"),
+    "camisole": ("camisole", "cami", "top"), "sweater": ("sweater", "knit", "jumper", "pullover"),
+    "sweatshirt": ("sweatshirt", "hoodie", "sweater"), "hoodie": ("hoodie", "sweatshirt"), "cardigan": ("cardigan", "sweater", "knit"),
+    "jacket": ("jacket", "coat", "blazer"), "blazer": ("blazer", "jacket", "suit"), "coat": ("coat", "jacket", "trench"),
+    "dress": ("dress", "gown"), "jumpsuit": ("jumpsuit", "overall"), "skirt": ("skirt",),
+    "jeans": ("jeans", "denim"), "trousers": ("trousers", "pants", "slacks"), "pants": ("pants", "trousers"),
+    "palazzos": ("pants", "trousers", "palazzo"), "shorts": ("shorts",), "kurta": ("kurta", "kurti", "indian"),
+    "kurti": ("kurta", "kurti", "indian"), "saree": ("saree", "sari"), "lehenga": ("lehenga", "indian"),
+    "sneakers": ("sneaker", "shoe", "trainer"), "loafers": ("loafer", "shoe"), "heels": ("heel", "shoe", "pump"),
+    "pumps": ("pump", "heel", "shoe"), "flats": ("flat", "shoe", "ballet"), "sandals": ("sandal", "slipper", "flip"),
+    "boots": ("boot",), "mules": ("mule", "shoe", "slipper"), "juttis": ("jutti", "shoe", "footwear"),
+    "kolhapuris": ("sandal", "chappal", "footwear"), "earrings": ("earring",), "necklace": ("necklace", "pendant", "chain"),
+    "bag": ("bag", "purse", "handbag", "tote"), "clutch": ("clutch", "purse", "bag"), "belt": ("belt",),
+    "scarf": ("scarf", "shawl", "stole"), "shawl": ("shawl", "scarf", "stole"), "watch": ("watch",),
+    "sunglasses": ("sunglasses",), "hat": ("hat", "cap"), "bangles": ("bangle", "bracelet"), "tights": ("tights", "stocking"),
+}
+
+
+def _needs(q: str) -> tuple[str, ...]:
+    words = q.lower().replace(",", " ").split()
+    for w in reversed(words):  # the garment is usually the last word: "navy blue casual shirt"
+        if w in GARMENT_WORDS:
+            return GARMENT_WORDS[w]
+    return ()
+
+
+def _text(ph: dict) -> str:
+    tags = " ".join(t.get("title", "") for t in ph.get("tags") or [] if isinstance(t, dict))
+    return f"{ph.get('alt_description') or ''} {ph.get('description') or ''} {tags}".lower()
+
+
+def _pick_unsplash(data: dict, q: str = "") -> dict | None:
+    """The first result whose description names the right garment, so earrings never show a crown."""
+    needs = _needs(q)
+    colours = [w for w in q.lower().split() if w not in GARMENT_WORDS][:2]
+    results = [ph for ph in data.get("results") or [] if not needs or any(n in _text(ph) for n in needs)]
+    results.sort(key=lambda ph: -sum(c in _text(ph) for c in colours))  # stable: keeps Unsplash's order otherwise
+    for ph in results:
         urls, user = ph.get("urls") or {}, ph.get("user") or {}
         if urls.get("small") or urls.get("regular"):
             return {
@@ -52,7 +91,7 @@ def _pick_unsplash(data: dict) -> dict | None:
     return None
 
 
-def _pick_pexels(data: dict) -> dict | None:
+def _pick_pexels(data: dict, q: str = "") -> dict | None:
     for ph in data.get("photos") or []:
         src = ph.get("src") or {}
         if src.get("portrait") or src.get("large"):
@@ -75,7 +114,7 @@ async def _search(client: httpx.AsyncClient, provider: str, key: str, q: str, co
         return hit[1]
     if provider == "unsplash":
         # The colour is already in the query; Unsplash's colour filter only knows a few names.
-        attempts = [({"query": q, "orientation": "portrait", "per_page": "5", "content_filter": "high"}, {"Authorization": f"Client-ID {key}", "Accept-Version": "v1"})]
+        attempts = [({"query": q, "orientation": "portrait", "per_page": "30", "content_filter": "high"}, {"Authorization": f"Client-ID {key}", "Accept-Version": "v1"})]
         url, pick = UNSPLASH, _pick_unsplash
     else:
         base = {"query": q, "orientation": "portrait", "per_page": "5", "locale": "en-US"}
@@ -89,7 +128,7 @@ async def _search(client: httpx.AsyncClient, provider: str, key: str, q: str, co
             return None
         if r.status_code != 200:
             return None  # rate limit or bad key: show no photo rather than a wrong one, and retry later
-        photo = pick(r.json())
+        photo = pick(r.json(), q)
         if photo:
             break
     _cache[ck] = (time.time(), photo)

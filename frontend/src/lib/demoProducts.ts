@@ -212,7 +212,7 @@ export function demoProduct(piece: { slot: string; item: string; colour: string 
   const sorted = [...prices].sort((a, b) => a.price - b.price)
   return {
     name: title(named), category: SLOT_CATEGORY[piece.slot] ?? 'Fashion', colour, kind, query,
-    photoQuery: `women ${pc} ${pi}`.replace(/\s+/g, ' ').trim(),
+    photoQuery: `${pc} ${pi}`.replace(/\s+/g, ' ').trim(),
     description: `${BLURB[kind]} Chosen for your ${occasion} look.`,
     prices: ['Myntra', 'Meesho', 'Flipkart', 'Amazon'].map((p) => prices.find((x) => x.platform === p)!),
     lowest: sorted[0], highest: sorted[sorted.length - 1],
