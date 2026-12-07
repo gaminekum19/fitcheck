@@ -109,8 +109,8 @@ export function OutfitDetail({ outfit, media, index, onClose, saved, onToggleSav
                 {outfit.pieces.map((p, i) => (
                   <motion.li key={p.slot + p.item} className="flex items-baseline gap-5 py-4"
                     initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 + i * 0.07 }}>
-                    <span className="w-24 shrink-0 text-[0.65rem] uppercase tracking-[0.2em] text-caramel">{SLOT_LABEL[p.slot] ?? p.slot}</span>
-                    <span className="flex-1">{p.colour && <span className="capitalize">{p.colour} </span>}{p.item}</span>
+                    <span className="w-24 shrink-0 text-xs uppercase tracking-[0.18em] text-caramel">{SLOT_LABEL[p.slot] ?? p.slot}</span>
+                    <span className="flex-1 text-lg">{p.colour && <span className="capitalize">{p.colour} </span>}{p.item}</span>
                   </motion.li>
                 ))}
               </ul>
@@ -128,20 +128,20 @@ export function OutfitDetail({ outfit, media, index, onClose, saved, onToggleSav
                     const picks = productsForPiece(outfit, p)
                     return (
                       <li key={'s' + p.slot + p.item} className="border-b border-line pb-5">
-                        <p className="text-[0.62rem] uppercase tracking-[0.2em] text-caramel">{SLOT_LABEL[p.slot] ?? p.slot}</p>
-                        <p className="mt-1 text-sm">{p.colour && <span className="capitalize">{p.colour} </span>}{p.item}</p>
+                        <p className="text-xs uppercase tracking-[0.18em] text-caramel">{SLOT_LABEL[p.slot] ?? p.slot}</p>
+                        <p className="mt-1 text-base">{p.colour && <span className="capitalize">{p.colour} </span>}{p.item}</p>
                         {picks.length > 0 && (
                           <ul className="mt-3 flex gap-3 overflow-x-auto pb-1">
                             {picks.map((x) => (
-                              <li key={x.id} className="w-32 shrink-0">
+                              <li key={x.id} className="w-40 shrink-0">
                                 <a href={x.link} target="_blank" rel="sponsored noopener noreferrer" className="group block" aria-label={`${x.name}, affiliate link, opens in a new tab`}>
                                   <span className="relative block aspect-[3/4] overflow-hidden border border-line bg-cocoa">
-                                    <span className="absolute left-1 top-1 z-10 rounded-full bg-ember px-1.5 py-0.5 text-[0.5rem] font-medium uppercase tracking-[0.12em] text-espresso">FitCheck Pick</span>
+                                    <span className="absolute left-1 top-1 z-10 rounded-full bg-ember px-1.5 py-0.5 text-[0.6rem] font-medium uppercase tracking-[0.12em] text-espresso">FitCheck Pick</span>
                                     {x.image_url && <img src={x.image_url} alt="" loading="lazy" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.style.display = 'none' }} className="size-full object-cover transition duration-500 group-hover:scale-105" />}
                                   </span>
-                                  <span className="mt-1.5 line-clamp-2 block text-[0.7rem] leading-snug text-ivory/85 group-hover:text-ember">{x.name}</span>
-                                  <span className="flex items-baseline gap-1.5"><span className="font-display text-sm">{x.price_inr != null ? `₹${x.price_inr}` : 'See price'}</span><span className="text-[0.55rem] uppercase tracking-[0.14em] text-ivory-muted">Meesho</span></span>
-                                  {x.why.map((w) => <span key={w} className="block text-[0.6rem] leading-snug text-ivory-muted">· {w}</span>)}
+                                  <span className="mt-2 line-clamp-2 block text-sm leading-snug text-ivory/85 group-hover:text-ember">{x.name}</span>
+                                  <span className="flex items-baseline gap-1.5"><span className="font-display text-lg">{x.price_inr != null ? `₹${x.price_inr}` : 'See price'}</span><span className="text-xs uppercase tracking-[0.12em] text-ivory-muted">Meesho</span></span>
+                                  {x.why.map((w) => <span key={w} className="block text-xs leading-snug text-ivory-muted">· {w}</span>)}
                                 </a>
                               </li>
                             ))}

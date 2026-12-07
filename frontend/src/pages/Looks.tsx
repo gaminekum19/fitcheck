@@ -302,13 +302,13 @@ export function Looks() {
                       )}
                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-espresso/70 via-transparent to-transparent" />
                       <p className="absolute left-4 top-3 font-display text-4xl italic text-ivory drop-shadow">0{i + 1}</p>
-                      <span className="absolute bottom-3 left-4 text-[0.58rem] uppercase tracking-[0.2em] text-ivory/80">{photos.length ? `${o.products!.length} FitCheck Pick${o.products!.length === 1 ? '' : 's'}` : 'No matching pick yet'}</span>
+                      <span className="absolute bottom-3 left-4 text-xs uppercase tracking-[0.18em] text-ivory/90">{photos.length ? `${o.products!.length} FitCheck Pick${o.products!.length === 1 ? '' : 's'}` : 'No matching pick yet'}</span>
                     </div>
-                    <div className="flex flex-1 flex-col p-6">
-                      <h3 className="display text-3xl">{o.name}</h3>
-                      <ul className="mt-4 space-y-1.5 text-sm text-ivory/80">
+                    <div className="flex flex-1 flex-col p-7">
+                      <h3 className="display text-4xl">{o.name}</h3>
+                      <ul className="mt-5 space-y-2 text-base text-ivory/85">
                         {o.pieces.map((p) => (
-                          <li key={p.slot + p.item} className="flex gap-3"><span className="w-20 shrink-0 text-[0.62rem] uppercase tracking-[0.18em] text-caramel">{SLOT_LABEL[p.slot] ?? p.slot}</span><span>{p.colour && <span className="capitalize">{p.colour} </span>}{p.item}</span></li>
+                          <li key={p.slot + p.item} className="flex gap-3"><span className="w-24 shrink-0 pt-0.5 text-xs uppercase tracking-[0.16em] text-caramel">{SLOT_LABEL[p.slot] ?? p.slot}</span><span>{p.colour && <span className="capitalize">{p.colour} </span>}{p.item}</span></li>
                         ))}
                       </ul>
                       <span className="mt-auto pt-5 text-[0.65rem] uppercase tracking-[0.22em] text-ember">Open the look →</span>

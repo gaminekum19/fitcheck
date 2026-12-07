@@ -1,4 +1,4 @@
-import { AlertCircle, LogOut, ShieldCheck } from 'lucide-react'
+import { LogOut } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
@@ -13,13 +13,12 @@ export function Profile() {
   const { user, session, signOut } = useAuth()
   const navigate = useNavigate()
   const [profile, setProfile] = useState<P | null>(null)
-  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     if (!session) return
     getProfile(session.access_token)
       .then(setProfile)
-      .catch((e: Error) => setError(e.message))
+      .catch(() => setProfile(null))
   }, [session])
 
   const name = profile?.display_name || user?.user_metadata?.display_name || ''
@@ -35,7 +34,7 @@ export function Profile() {
             <div>
               <p className="eyebrow flex items-center gap-4"><span className="h-px w-14 bg-caramel" aria-hidden /> Profile</p>
               <TextMaskReveal as="h1" id="profile-title" delay={0.6} className="display mt-6 text-[clamp(3.2rem,7vw,7rem)]" lines={['Hello,', <em key="n" className="text-ember">{name || 'you.'}</em>]} />
-              <p className="mt-6 text-ivory/75">{user?.email}</p>
+              <p className="mt-6 text-lg text-ivory/75">{user?.email}</p>
             </div>
             <div className="relative mx-auto aspect-square w-64 md:w-80">
               <div className="absolute inset-0 overflow-hidden rounded-full border border-caramel/50">
@@ -53,19 +52,7 @@ export function Profile() {
         <dl className="divide-y divide-line border-y border-line">
           <div className="flex justify-between gap-4 py-5">
             <dt className="eyebrow self-center">Email</dt>
-            <dd>{user?.email}</dd>
-          </div>
-          <div className="flex justify-between gap-4 py-5">
-            <dt className="eyebrow self-center">Verified by backend</dt>
-            <dd aria-live="polite">
-              {error ? (
-                <span className="inline-flex items-center gap-2 text-danger"><AlertCircle className="size-4" aria-hidden /> {error}</span>
-              ) : profile ? (
-                <span className="inline-flex items-center gap-2 text-success"><ShieldCheck className="size-4" aria-hidden /> Yes{profile.is_admin ? ' · Admin' : ''}</span>
-              ) : (
-                'Checking…'
-              )}
-            </dd>
+            <dd className="text-lg">{user?.email}</dd>
           </div>
         </dl>
 

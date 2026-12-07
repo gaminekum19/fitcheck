@@ -9,6 +9,7 @@ import { Analyze } from '@/pages/Analyze'
 import { Looks } from '@/pages/Looks'
 import { Discover } from '@/pages/Discover'
 import { Profile } from '@/pages/Profile'
+import { History } from '@/pages/History'
 import { AuthProvider } from '@/components/AuthProvider'
 import { RequireAuth } from '@/components/RequireAuth'
 import { Status } from '@/pages/Status'
@@ -25,6 +26,7 @@ export default function App() {
             <Route path="looks" element={<RequireAuth><Looks /></RequireAuth>} />
             <Route path="discover" element={<Discover />} />
             <Route path="profile" element={<RequireAuth><Profile /></RequireAuth>} />
+            <Route path="profile/history" element={<RequireAuth><History /></RequireAuth>} />
             <Route path="login" element={<Login />} />
             <Route path="privacy" element={<Privacy />} />
             <Route path="affiliate-disclosure" element={<AffiliateDisclosure />} />
