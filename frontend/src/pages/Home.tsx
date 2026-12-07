@@ -73,6 +73,9 @@ export function Home() {
           <motion.p {...fadeUp(0.9)} className="mt-8 max-w-md text-base leading-relaxed text-ivory/85 md:text-lg">
             Discover your body shape, your personal palette, and the looks that feel unmistakably like you.
           </motion.p>
+          <motion.p {...fadeUp(0.98)} className="mt-5 inline-flex w-fit items-center gap-2 rounded-full border border-caramel/60 bg-espresso/60 px-4 py-1.5 text-sm text-ivory/90 backdrop-blur">
+            <span className="size-1.5 rounded-full bg-ember" aria-hidden /> Currently styling women only. Menswear is coming later.
+          </motion.p>
           <motion.div {...fadeUp(1.05)} className="mt-10 flex flex-wrap items-center gap-4">
             <Link to="/analyze" className={buttonVariants({ size: 'lg' })}>
               Analyze my style <ArrowRight className="size-4 transition-transform group-hover/btn:translate-x-1" aria-hidden />
@@ -100,7 +103,7 @@ export function Home() {
             lines={['Dressed for', <em key="e" className="text-ember">every story.</em>]}
           />
           <p className="max-w-md text-ivory/80 md:justify-self-end">
-            Women and men. Casual, formal, traditional, streetwear and occasion. FitCheck reads your shape and colouring,
+            Casual, formal, traditional, streetwear and occasion wear for women. FitCheck reads your shape and colouring,
             then builds the look around the moment.
           </p>
         </div>
