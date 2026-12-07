@@ -302,7 +302,7 @@ export function Looks() {
                       )}
                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-espresso/70 via-transparent to-transparent" />
                       <p className="absolute left-4 top-3 font-display text-4xl italic text-ivory drop-shadow">0{i + 1}</p>
-                      <span className="absolute bottom-3 left-4 text-[0.58rem] uppercase tracking-[0.2em] text-ivory/80">{photos.length ? `${o.products!.length} FitCheck Picks` : 'No picks yet'}</span>
+                      <span className="absolute bottom-3 left-4 text-[0.58rem] uppercase tracking-[0.2em] text-ivory/80">{photos.length ? `${o.products!.length} FitCheck Pick${o.products!.length === 1 ? '' : 's'}` : 'No matching pick yet'}</span>
                     </div>
                     <div className="flex flex-1 flex-col p-6">
                       <h3 className="display text-3xl">{o.name}</h3>

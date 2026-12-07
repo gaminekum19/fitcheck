@@ -129,5 +129,5 @@ def recommend(occasion: str, custom: str | None, p: Profile, seed: int = 0, coun
             rng = f"up to ₹{p.budget_max}"
         else:
             rng = f"from ₹{p.budget_min}"
-        notes.append(f"Products are filtered to your budget, {rng} each.")
+        notes.append(f"FitCheck Picks within your budget ({rng}) are shown first.")
     return {"occasion": occ, "outfits": outfits, "notes": notes, "source": "rules"}

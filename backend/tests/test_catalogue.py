@@ -69,3 +69,40 @@ def test_public_products_endpoint(monkeypatch):
     assert prices == sorted(prices)
     shoes = c.get("/api/products", params={"category": "footwear", "gender": "women"}).json()
     assert shoes and all(p["category"] == "footwear" and p["gender"] != "men" for p in shoes)
+
+
+def test_a_product_never_repeats_across_looks_and_goes_to_its_best_look():
+    from app.catalogue.store import load_products
+    from app.recommend.engine import recommend
+    cat = load_products()
+    p = Profile(body_shape="pear", undertone="warm", budget_min=500, budget_max=1000)
+    for occ in ["formal", "party", "casual", "date", "traditional", "winter", "summer", "travel"]:
+        for seed in range(3):
+            r = attach_products(recommend(occ, None, p, seed=seed), p, cat, gender="women")
+            ids = [x["id"] for o in r["outfits"] for x in o["products"]]
+            assert len(ids) == len(set(ids)), (occ, seed)
+    r = attach_products(recommend("formal", None, p), p, cat, gender="women")
+    peplum = [o for o in r["outfits"] if any(x["name"].startswith("Floral Printed Cotton Peplum") for x in o["products"])]
+    assert len(peplum) == 1 and "peplum" in " ".join(pc["item"] for pc in peplum[0]["pieces"])
+
+
+def test_different_garments_are_not_matched():
+    from app.catalogue.store import parse_rows
+    rows = [
+        {"id": "j", "name": "Long Ladies Jumpsuit", "link": "https://x/j", "image_url": "", "price_inr": "500", "category": "dresses", "colour": "pink", "gender": "women", "tags": "", "occasions": ""},
+        {"id": "e", "name": "Gold Stud Earrings", "link": "https://x/e", "image_url": "", "price_inr": "200", "category": "accessories", "colour": "gold", "gender": "women", "tags": "", "occasions": ""},
+    ]
+    outfit = {"name": "x", "occasion": "party", "why": [], "tip": "", "pieces": [
+        {"slot": "dress", "item": "fit-and-flare midi dress", "colour": "pink", "category": "dresses"},
+        {"slot": "accessory", "item": "delicate necklace", "colour": "gold", "category": None},
+    ]}
+    r = attach_products({"outfits": [outfit]}, Profile(), parse_rows(rows))
+    assert r["outfits"][0]["products"] == []
+
+
+def test_unrelated_products_are_left_out_rather_than_filling_a_look():
+    from app.catalogue.store import parse_rows
+    rows = [{"id": "t", "name": "Floral Printed Peplum Top", "link": "https://x/t", "image_url": "", "price_inr": "500", "category": "tops", "colour": "beige", "gender": "women", "tags": "", "occasions": ""}]
+    outfit = {"name": "x", "occasion": "formal", "why": [], "tip": "", "pieces": [
+        {"slot": "top", "item": "crisp button-down shirt", "colour": "navy", "category": "tops"}]}
+    assert attach_products({"outfits": [outfit]}, Profile(), parse_rows(rows))["outfits"][0]["products"] == []
