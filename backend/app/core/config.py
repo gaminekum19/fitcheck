@@ -23,6 +23,10 @@ class Settings(BaseSettings):
 
     gemini_api_key: str | None = Field(default=None, alias="GEMINI_API_KEY")
 
+    # Optional, free from pexels.com/api: realistic photos for the demo product cards.
+    pexels_api_key: str | None = Field(default=None, alias="PEXELS_API_KEY")
+    unsplash_access_key: str | None = Field(default=None, alias="UNSPLASH_ACCESS_KEY")
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_origins(cls, v: object) -> object:

@@ -32,6 +32,7 @@ class Piece(BaseModel):
 
 class Product(BaseModel):
     id: str
+    piece_index: int | None = None
     name: str
     link: str
     image_url: str | None

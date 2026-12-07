@@ -21,6 +21,17 @@ STYLE_WORDS = (
 )
 
 
+# Occasions close enough that a product tagged for one also works in the other
+# (casual jeans under a winter coat, a party top on a date).
+NEAR_OCCASIONS = {
+    "winter": {"casual", "travel"}, "date": {"party", "casual"}, "summer": {"casual", "travel"},
+    "travel": {"casual"}, "casual": {"travel"}, "party": {"date"},
+}
+
+
+SPORTY = {"activewear", "track", "gym", "sports", "tracksuit", "joggers"}
+
+
 def _norm(text: str) -> str:
     return " " + text.lower().replace("-", " ").replace("/", " ") + " "
 
@@ -48,24 +59,46 @@ def _garments(text: str) -> set[str]:
     return {g for w, g in GARMENTS.items() if f" {w}" in t}
 
 
-def _piece_categories(outfit: dict) -> dict[str, dict[str, set[str]]]:
-    """category -> {"colours": families the look wants, "styles": garment words like peplum or blazer}."""
-    want: dict[str, dict[str, set[str]]] = {}
-    for p in outfit["pieces"]:
+# The catalogue files skirts, palazzos and trousers together as "bottoms"; the outfit formulas
+# file some of those pieces as "skirts". The garment check still keeps a skirt from matching jeans.
+CATALOGUE_CATEGORY = {"skirts": "bottoms"}
+
+
+def _piece_categories(outfit: dict) -> dict[str, dict]:
+    """category -> {"colours", "styles", "garments": what the look wants, "pieces": [(index, garments)]}."""
+    want: dict[str, dict] = {}
+    for i, p in enumerate(outfit["pieces"]):
         cat = p.get("category") or SLOT_CATEGORY.get(p["slot"])
+        cat = CATALOGUE_CATEGORY.get(cat, cat)
         if cat:
-            w = want.setdefault(cat, {"colours": set(), "styles": set(), "garments": set()})
+            w = want.setdefault(cat, {"colours": set(), "styles": set(), "garments": set(), "pieces": []})
             w["colours"].update(colour_family(p.get("colour") or ""))
             w["styles"].update(_style_words(p.get("item") or ""))
-            w["garments"].update(_garments(p.get("item") or ""))
+            g = _garments(p.get("item") or "")
+            w["garments"].update(g)
+            w["pieces"].append((i, g))
     if outfit.get("occasion") == "traditional":
         # A lehenga skirt or choli is filed as skirts/tops in the formula but sold as ethnic wear.
-        e = want.setdefault("ethnic", {"colours": set(), "styles": set(), "garments": set()})
-        for k in ("tops", "skirts", "dresses"):
+        e = want.setdefault("ethnic", {"colours": set(), "styles": set(), "garments": set(), "pieces": []})
+        for k in ("tops", "bottoms", "dresses"):
             if k in want:
                 for f in ("colours", "styles", "garments"):
                     e[f] |= want[k][f]
+                e["pieces"] += want[k]["pieces"]
     return want
+
+
+def _piece_for(prod: Product, want: dict) -> int | None:
+    """Index of the outfit piece this product stands in for: same garment first, else the first piece of its category."""
+    pieces = want[prod.category]["pieces"]
+    pg = _garments(prod.name)
+    for i, g in pieces:
+        if pg and g and pg & g:
+            return i
+    for i, g in pieces:
+        if not (pg and g):
+            return i
+    return pieces[0][0] if pieces else None
 
 
 def _score(prod: Product, outfit: dict, want: dict[str, set[str]], p: Profile) -> tuple[float, list[str]] | None:
@@ -99,7 +132,11 @@ def _score(prod: Product, outfit: dict, want: dict[str, set[str]], p: Profile) -
 
     relevant = False
     same_style = piece_styles & prod_styles
-    if same_style:
+    if pg & wg:
+        score += 3
+        relevant = True
+        why.append(f"The {sorted(pg & wg)[0]} this look calls for")
+    elif same_style:
         score += 4
         relevant = True
         why.append(f"The {sorted(same_style)[0]} style this look calls for")
@@ -126,8 +163,15 @@ def _score(prod: Product, outfit: dict, want: dict[str, set[str]], p: Profile) -
         if plus:
             shape = p.body_shape.replace('_', ' ')
             why.append(f"Flatters {'an' if shape[0] in 'aeiou' else 'a'} {shape} shape: {rules['plus'][sorted(plus)[0]]}")
-    if prod.occasions and outfit["occasion"] not in prod.occasions:
-        return None  # tagged for other occasions only
+    occ = outfit["occasion"]
+    if occ != "travel" and SPORTY & set(_norm(prod.name).split()):
+        return None  # gym and track wear only suits travel looks
+    if occ == "winter" and prod.tags & {"crop", "sleeveless"}:
+        return None
+    if prod.occasions and occ not in prod.occasions:
+        if not prod.occasions & NEAR_OCCASIONS.get(occ, set()) or SPORTY & set(_norm(prod.name).split()):
+            return None  # tagged for unrelated occasions only; sportswear never stretches to other occasions
+        score -= 1
     if not relevant:
         return None  # right category but nothing ties it to this look: better no pick than a wrong one
     if prod.occasions:
@@ -139,9 +183,9 @@ def _score(prod: Product, outfit: dict, want: dict[str, set[str]], p: Profile) -
     return score, why
 
 
-def _public(prod: Product, why: list[str]) -> dict:
+def _public(prod: Product, why: list[str], piece_index: int | None = None) -> dict:
     return {
-        "id": prod.id, "name": prod.name, "link": prod.link, "image_url": prod.image_url,
+        "id": prod.id, "piece_index": piece_index, "name": prod.name, "link": prod.link, "image_url": prod.image_url,
         "price_inr": prod.price_inr, "category": prod.category, "colour": prod.colour,
         "affiliate": True, "why": why[:2] + [w for w in why[2:] if w.endswith("budget")],
     }
@@ -157,8 +201,9 @@ def attach_products(result: dict, p: Profile, catalogue: tuple[Product, ...], pe
     pool = [x for x in catalogue if not gender or x.gender in {gender, "unisex"}]
     outfits = result["outfits"]
     cands = []
+    wants = [_piece_categories(o) for o in outfits]
     for li, outfit in enumerate(outfits):
-        want = _piece_categories(outfit)
+        want = wants[li]
         for prod in pool:
             s = _score(prod, outfit, want, p)
             if s is not None:
@@ -167,11 +212,17 @@ def attach_products(result: dict, p: Profile, catalogue: tuple[Product, ...], pe
     used: set[str] = set()
     picks: list[list[tuple[float, dict]]] = [[] for _ in outfits]
     cats: list[dict[str, int]] = [{} for _ in outfits]
+    covered: list[set[int]] = [set() for _ in outfits]
     for score, li, prod, why in cands:
         if prod.id in used or len(picks[li]) >= per_outfit or cats[li].get(prod.category, 0) >= (1 if per_outfit <= 2 else 2):
             continue
+        piece = _piece_for(prod, wants[li])
+        if piece is not None and piece in covered[li]:
+            piece = None  # that piece already has a pick; still show this one, as an extra
         used.add(prod.id)
-        picks[li].append((score, _public(prod, why)))
+        if piece is not None:
+            covered[li].add(piece)
+        picks[li].append((score, _public(prod, why, piece)))
         cats[li][prod.category] = cats[li].get(prod.category, 0) + 1
     for outfit, mine in zip(outfits, picks):
         outfit["products"] = [x for _, x in mine]

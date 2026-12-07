@@ -106,3 +106,22 @@ def test_unrelated_products_are_left_out_rather_than_filling_a_look():
     outfit = {"name": "x", "occasion": "formal", "why": [], "tip": "", "pieces": [
         {"slot": "top", "item": "crisp button-down shirt", "colour": "navy", "category": "tops"}]}
     assert attach_products({"outfits": [outfit]}, Profile(), parse_rows(rows))["outfits"][0]["products"] == []
+
+
+def test_each_pick_names_the_outfit_piece_it_stands_in_for():
+    from app.catalogue.match import attach_products
+    from app.catalogue.store import load_products
+    from app.recommend.engine import Profile, recommend
+    p = Profile(body_shape="pear", undertone="warm")
+    r = attach_products(recommend("casual", None, p, seed=0), p, load_products(), per_outfit=2, gender="women")
+    picks = [x for o in r["outfits"] for x in o["products"]]
+    assert picks and all(1 <= len(o["products"]) <= 2 for o in r["outfits"])
+    for o in r["outfits"]:
+        idx = [x["piece_index"] for x in o["products"] if x["piece_index"] is not None]
+        assert len(idx) == len(set(idx)) and all(0 <= i < len(o["pieces"]) for i in idx)
+
+
+def test_palazzo_piece_filed_as_skirt_matches_catalogue_bottoms():
+    from app.catalogue.match import _piece_categories
+    want = _piece_categories({"occasion": "casual", "pieces": [{"slot": "bottom", "item": "wide-leg palazzos", "colour": "brown", "category": "skirts"}]})
+    assert "bottoms" in want and want["bottoms"]["pieces"][0][0] == 0

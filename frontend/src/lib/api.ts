@@ -65,7 +65,7 @@ export async function analysePhotos(accessToken: string, files: { fullBody?: Fil
 }
 
 export type OutfitPiece = { slot: string; item: string; colour: string; category: string | null }
-export type Product = { id: string; name: string; link: string; image_url: string | null; price_inr: number | null; category: string; colour: string; affiliate: boolean; why: string[] }
+export type Product = { id: string; /** Which outfit piece this real product stands in for. */ piece_index?: number | null; name: string; link: string; image_url: string | null; price_inr: number | null; category: string; colour: string; affiliate: boolean; why: string[] }
 export type Outfit = { name: string; occasion: string; pieces: OutfitPiece[]; why: string[]; tip: string; products?: Product[] }
 export type Recommendations = {
   id: string | null

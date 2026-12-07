@@ -7,17 +7,8 @@ import type { Media } from '@/lib/media'
 import { demoProduct } from '@/lib/demoProducts'
 import { DemoItemCard } from '@/components/demo/DemoItemCard'
 import { FlatLay } from '@/components/demo/FlatLay'
-
-const SLOT_CATEGORY: Record<string, string> = { shoes: 'footwear', accessory: 'accessories' }
-
-/** Catalogue products the backend matched to this look that fit one piece's category. */
-function productsForPiece(outfit: Outfit, piece: Outfit['pieces'][number]) {
-  const cat = piece.category ?? SLOT_CATEGORY[piece.slot]
-  if (!cat) return []
-  const cats = new Set([cat])
-  if (outfit.occasion === 'traditional' && (cat === 'tops' || cat === 'skirts')) cats.add('ethnic')
-  return (outfit.products ?? []).filter((x) => cats.has(x.category))
-}
+import { PickCard } from '@/components/demo/PickCard'
+import { assignPicks } from '@/lib/picks'
 
 export const SLOT_LABEL: Record<string, string> = {
   top: 'Top', bottom: 'Bottom', dress: 'Dress', set: 'Set', layer: 'Layer', shoes: 'Shoes', accessory: 'Accessory', saree: 'Saree',
@@ -30,6 +21,7 @@ export function OutfitDetail({ outfit, index, onClose, saved, onToggleSave }: {
   saved?: boolean; onToggleSave?: () => void
 }) {
   const closeRef = useRef<HTMLButtonElement>(null)
+  const picks = outfit ? assignPicks(outfit) : { byPiece: new Map(), extras: [] }
   useEffect(() => {
     if (!outfit) return
     const prev = document.activeElement as HTMLElement | null
@@ -93,43 +85,25 @@ export function OutfitDetail({ outfit, index, onClose, saved, onToggleSave }: {
               </p>
               <div className="mt-10">
                 <p className="flex items-center gap-2 text-sm font-medium uppercase tracking-[0.18em] text-caramel"><Search className="size-4" aria-hidden /> Shop this look</p>
-                <p className="mt-2 text-sm text-ivory-muted">Every piece of the outfit, plus real FitCheck Picks from our catalogue where one fits.</p>
+                <p className="mt-2 text-sm text-ivory-muted">Real FitCheck Picks from Meesho where our catalogue has a match, and demo products for the other pieces.</p>
                 <ul className="mt-5 space-y-8">
-                  {outfit.pieces.map((p) => {
-                    const picks = productsForPiece(outfit, p)
+                  {outfit.pieces.map((p, i) => {
+                    const pick = picks.byPiece.get(i)
                     return (
                       <li key={'s' + p.slot + p.item}>
-                        <p className="mb-2 text-xs uppercase tracking-[0.18em] text-caramel">{SLOT_LABEL[p.slot] ?? p.slot}</p>
-                        <DemoItemCard p={demoProduct(p, outfit.occasion)} />
-                        {picks.length > 0 && (
-                          <div className="mt-3 border-l-2 border-ember bg-ember/5 p-4">
-                            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-ember">Our Pick for You · real product</p>
-                            <ul className="mt-3 space-y-3">
-                              {picks.map((x) => (
-                                <li key={x.id}>
-                                  <a href={x.link} target="_blank" rel="sponsored noopener noreferrer" className="group flex gap-4" aria-label={`${x.name}, FitCheck Pick on Meesho, affiliate link, opens in a new tab`}>
-                                    <span className="relative block aspect-[3/4] w-24 shrink-0 overflow-hidden border border-line bg-cocoa">
-                                      <span className="absolute left-1 top-1 z-10 rounded-full bg-ember px-1.5 py-0.5 text-[0.55rem] font-semibold uppercase tracking-[0.1em] text-espresso">FitCheck Pick</span>
-                                      {x.image_url && <img src={x.image_url} alt="" loading="lazy" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.style.display = 'none' }} className="size-full object-cover transition duration-500 group-hover:scale-105" />}
-                                    </span>
-                                    <span className="min-w-0">
-                                      <span className="line-clamp-2 block text-base leading-snug group-hover:text-ember">{x.name}</span>
-                                      <span className="mt-1 flex items-baseline gap-2"><span className="font-display text-xl">{x.price_inr != null ? `₹${x.price_inr}` : 'See price'}</span><span className="text-xs uppercase tracking-[0.12em] text-ivory-muted">Meesho</span></span>
-                                      <span className="mt-1 block text-xs capitalize text-ivory-muted">{x.category} · {x.colour}</span>
-                                      {x.why.map((w) => <span key={w} className="block text-sm leading-snug text-ivory/75">· {w}</span>)}
-                                      <span className="mt-1.5 inline-block text-xs uppercase tracking-[0.14em] text-ember">View on Meesho →</span>
-                                    </span>
-                                  </a>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        )}
+                        <p className="mb-2 text-xs uppercase tracking-[0.18em] text-caramel">{SLOT_LABEL[p.slot] ?? p.slot}{pick && <span className="ml-2 text-ember">· FitCheck Pick</span>}</p>
+                        {pick ? <PickCard x={pick} /> : <DemoItemCard p={demoProduct(p, outfit.occasion)} />}
                       </li>
                     )
                   })}
+                  {picks.extras.map((x) => (
+                    <li key={'x' + x.id}>
+                      <p className="mb-2 text-xs uppercase tracking-[0.18em] text-ember">Also goes with this look · FitCheck Pick</p>
+                      <PickCard x={x} />
+                    </li>
+                  ))}
                 </ul>
-                <p className="mt-6 text-xs leading-relaxed text-ivory-muted">Illustrations and the Demo Price Comparison are samples to show how the outfit could be shopped: they are not live retailer prices or exact listings. “Shop on” buttons open each store's search results. FitCheck Picks are real Meesho products from our catalogue with their listed price; their links are affiliate links, so FitCheck may earn a commission at no extra cost to you.</p>
+                <p className="mt-6 text-xs leading-relaxed text-ivory-muted">Demo products use stock photos, and the Demo Price Comparison shows samples to show how the outfit could be shopped: they are not live retailer prices or exact listings. “Shop on” buttons open each store's search results. FitCheck Picks are real Meesho products from our catalogue with their listed price; their links are affiliate links, so FitCheck may earn a commission at no extra cost to you.</p>
               </div>
             </div>
           </motion.div>

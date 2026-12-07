@@ -1,15 +1,15 @@
 import { ExternalLink } from 'lucide-react'
 import type { DemoProduct } from '@/lib/demoProducts'
-import { GarmentArt } from './GarmentArt'
+import { ProductPhoto } from './ProductPhoto'
 
-/** One outfit piece as a shoppable demo card. Prices are illustrative and labelled so. */
+/** One outfit piece as a shoppable demo card: stock photo, plain name, illustrative prices labelled so. */
 export function DemoItemCard({ p }: { p: DemoProduct }) {
   const save = p.highest.price - p.lowest.price
   return (
     <article className="grid gap-5 border border-line bg-cocoa/30 p-4 sm:grid-cols-[9.5rem_1fr]">
       <div className="relative">
-        <GarmentArt kind={p.kind} hex={p.colour.hex} className="w-full rounded-sm" label={`Illustration of ${p.name}`} />
-        <span className="absolute left-2 top-2 rounded-full bg-espresso/85 px-2 py-0.5 text-[0.6rem] uppercase tracking-[0.12em] text-ivory/80">Illustration</span>
+        <ProductPhoto p={p} credit className="aspect-[3/4] w-full rounded-sm" />
+        <span className="absolute left-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-[0.12em] text-[#3B2A20]">Demo product</span>
       </div>
       <div className="min-w-0">
         <h4 className="font-display text-2xl leading-tight">{p.name}</h4>

@@ -21,3 +21,7 @@ services:
         sync: false
       - key: SUPABASE_SERVICE_ROLE_KEY   # secret key; only needed for "Delete my account"
         sync: false
+      - key: UNSPLASH_ACCESS_KEY   # free key from unsplash.com/developers, for realistic product photos
+        sync: false
+      - key: PEXELS_API_KEY        # optional alternative to Unsplash
+        sync: false

@@ -1,10 +1,10 @@
 /**
- * Demo products for every outfit piece: a colour-matched illustration, a name,
+ * Demo products for every outfit piece: a realistic stock photo, a plain name,
  * a short description, ILLUSTRATIVE prices and retailer search links.
  * Nothing here is a real listing. The UI labels it as demo data everywhere.
  * Real products come only from the catalogue (FitCheck Picks).
  */
-import { searchLinks, searchQuery, type SearchLink } from './shopLinks'
+import { searchLinks, type SearchLink } from './shopLinks'
 
 export type GarmentKind =
   | 'shirt' | 'tee' | 'blouse' | 'cami' | 'sweater' | 'kurta' | 'choli'
@@ -76,6 +76,56 @@ export function pieceColour(colour: string, item: string): { name: string; hex: 
   return { name: 'neutral', hex: HEX.taupe }
 }
 
+/** Colour words people actually type into shopping sites. */
+const PLAIN_COLOUR: Record<string, string> = {
+  sapphire: 'blue', emerald: 'green', berry: 'wine', jade: 'green', 'icy grey': 'light grey', 'pure white': 'white',
+  'crisp white': 'white', 'soft white': 'off white', 'warm ivory': 'off white', ivory: 'off white', 'dusty rose': 'pink',
+  'rose pink': 'pink', terracotta: 'rust', camel: 'beige', 'chocolate brown': 'brown', taupe: 'beige', 'soft grey': 'grey',
+  'denim blue': 'blue', navy: 'navy blue', charcoal: 'charcoal grey', 'dark indigo': 'dark blue', neutral: '',
+}
+export const plainColour = (c: string) => (PLAIN_COLOUR[c.toLowerCase()] ?? c.toLowerCase()).trim()
+
+/** Plain garment names, the way shoppers search for them. */
+const PLAIN_ITEM: Record<string, string> = {
+  'v-neck silk blouse': 'satin v-neck top', 'boat-neck tee': 't-shirt', 'breathable shirt': 'cotton shirt',
+  'crisp button-down shirt': 'formal shirt', 'crop choli': 'choli blouse', 'embellished': 'embellished top',
+  'fine-knit turtleneck': 'turtleneck sweater', 'fitted crop top': 'crop top', 'fitted knit top': 'knit top',
+  'fitted thermal tee': 'thermal top', 'linen shirt': 'linen shirt', 'longline tunic top': 'long tunic top',
+  'oversized tee': 'oversized t-shirt', 'peplum blouse': 'peplum top', 'relaxed cotton shirt': 'casual shirt',
+  'ribbed sweater': 'ribbed sweater', 'ribbed tank top': 'tank top', 'satin cowl-neck top': 'satin top',
+  'shell top': 'sleeveless top', 'short cotton kurti': 'short kurti', 'silky camisole': 'camisole top',
+  'structured blouse': 'blouse', 'wrap top': 'wrap top',
+  'a-line knee skirt': 'a-line skirt', 'dark straight jeans': 'straight fit jeans', 'dark straight-fit jeans': 'straight fit jeans',
+  'flared lehenga skirt': 'lehenga skirt', 'flowy palazzos': 'palazzo pants', 'high-rise mom jeans': 'mom jeans',
+  'high-waist wide-leg trousers': 'wide leg trousers', 'linen wide-leg trousers': 'linen wide leg pants',
+  'pleated midi skirt': 'pleated midi skirt', 'satin midi skirt': 'satin midi skirt', 'slim straight trousers': 'straight trousers',
+  'straight cargo pants': 'cargo pants', 'straight jeans': 'straight fit jeans', 'straight-fit jeans': 'straight fit jeans',
+  'straight-leg trousers': 'straight trousers', 'tailored straight trousers': 'formal trousers', 'tiered maxi skirt': 'tiered maxi skirt',
+  'wide-leg joggers': 'wide leg joggers', 'wide-leg palazzos': 'palazzo pants', 'wide-leg trousers': 'wide leg trousers',
+  'ankle boots': 'ankle boots', 'block heels': 'block heels', 'boots': 'boots', 'chunky sneakers': 'chunky sneakers',
+  'flat sandals': 'flat sandals', 'flats': 'flats', 'heeled mules': 'heeled mules', 'juttis': 'juttis', 'knee boots': 'knee high boots',
+  'kolhapuris': 'kolhapuri chappals', 'loafers': 'loafers', 'low pumps': 'pumps', 'metallic sandals': 'party sandals', 'mules': 'mules',
+  'pointed flats': 'pointed flats', 'sandals': 'sandals', 'slides': 'slides', 'slingback flats': 'slingback flats', 'slip-ons': 'slip on shoes',
+  'sneakers': 'sneakers', 'strappy heels': 'strappy heels', 'strappy sandals': 'strappy sandals', 'walking shoes': 'walking shoes',
+  'white sneakers': 'sneakers',
+  'cotton co-ord': 'cotton co-ord set', 'ethnic co-ord': 'ethnic co-ord set', 'flared anarkali kurta set': 'anarkali kurta set',
+  'knit co-ord set': 'knit co-ord set', 'linen-blend co-ord set': 'linen co-ord set', 'shimmer co-ord set': 'shimmer co-ord set',
+  'straight kurta with palazzo and dupatta': 'kurta palazzo dupatta set', 'woollen kurta set': 'woollen kurta set',
+  'delicate necklace': 'pendant necklace', 'jhumkas': 'jhumka earrings', 'opaque tights': 'tights', 'oxidised jewellery': 'oxidised jewellery set',
+  'small clutch': 'clutch bag', 'statement earrings': 'statement earrings', 'straw hat': 'straw hat', 'thin belt': 'thin belt',
+  'a-line shirt dress': 'shirt dress', 'a-line sweater dress': 'sweater dress', 'bias-cut slip dress': 'slip dress',
+  'cotton a-line sundress': 'cotton sundress', 'fit-and-flare midi dress': 'fit and flare midi dress', 'knee-length sheath dress': 'bodycon midi dress',
+  'sequin mini dress': 'sequin mini dress', 'wrap midi dress': 'wrap midi dress', 'wrinkle-free a-line dress': 'a-line dress',
+  'belted wrap cardigan': 'long cardigan', 'cropped blazer': 'cropped blazer', 'cropped cardigan': 'cropped cardigan',
+  'cropped puffer': 'puffer jacket', 'denim jacket': 'denim jacket', 'dupatta': 'dupatta', 'light shacket': 'shacket',
+  'longline blazer': 'long blazer', 'longline coat': 'long coat', 'open blazer': 'blazer', 'printed shawl': 'printed shawl',
+  'single-breasted blazer': 'formal blazer', 'lightweight georgette saree': 'georgette saree',
+}
+export function plainItem(item: string) {
+  const c = cleanItem(item).toLowerCase()
+  return PLAIN_ITEM[c] ?? c.replace(/-/g, ' ')
+}
+
 const title = (s: string) => s.replace(/\b([a-z])/g, (m) => m.toUpperCase()).replace(/\bAnd\b/g, 'and')
 
 /** First option of "x or y", without brackets. */
@@ -137,6 +187,8 @@ export type DemoPrice = { platform: string; price: number; url: string }
 export type DemoProduct = {
   name: string; category: string; colour: { name: string; hex: string }; kind: GarmentKind
   description: string; prices: DemoPrice[]; lowest: DemoPrice; highest: DemoPrice; query: string
+  /** What to look up on the photo service. */
+  photoQuery: string
 }
 
 const PLATFORM_FACTOR: Record<string, number> = { Myntra: 1.0, Meesho: 0.78, Flipkart: 0.9, Amazon: 0.95 }
@@ -145,20 +197,22 @@ const SLOT_CATEGORY: Record<string, string> = {
 }
 
 export function demoProduct(piece: { slot: string; item: string; colour: string }, occasion: string): DemoProduct {
-  const item = cleanItem(piece.item)
   const colour = pieceColour(piece.colour, piece.item)
   const kind = garmentKind(piece.item, piece.slot)
-  const named = piece.colour ? `${piece.colour} ${item}` : item
-  const query = searchQuery(item, piece.colour)
+  const pc = plainColour(colour.name)
+  const pi = plainItem(piece.item)
+  const named = `${pc} ${pi}`.trim()
+  const query = `${pc} women's ${pi}`.replace(/\s+/g, ' ').trim()
   const [lo, hi] = BAND[kind]
   const base = lo + (hi - lo) * (0.35 + 0.4 * hash(query))
-  const links: SearchLink[] = searchLinks(item, piece.colour)
+  const links: SearchLink[] = searchLinks(`women's ${pi}`, pc)
   const prices = links.map(({ platform, url }) => ({
     platform, url, price: round99(base * PLATFORM_FACTOR[platform] * (0.92 + 0.16 * hash(platform + query))),
   }))
   const sorted = [...prices].sort((a, b) => a.price - b.price)
   return {
     name: title(named), category: SLOT_CATEGORY[piece.slot] ?? 'Fashion', colour, kind, query,
+    photoQuery: `women ${pc} ${pi}`.replace(/\s+/g, ' ').trim(),
     description: `${BLURB[kind]} Chosen for your ${occasion} look.`,
     prices: ['Myntra', 'Meesho', 'Flipkart', 'Amazon'].map((p) => prices.find((x) => x.platform === p)!),
     lowest: sorted[0], highest: sorted[sorted.length - 1],

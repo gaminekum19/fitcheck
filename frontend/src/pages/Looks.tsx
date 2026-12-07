@@ -285,19 +285,12 @@ export function Looks() {
           )}
           <ul className="mt-14 grid gap-5 md:grid-cols-3">
             {recs.outfits.map((o, i) => {
-              const photos = (o.products ?? []).filter((x) => x.image_url).slice(0, 3)
               return (
                 <motion.li key={o.name + seed} initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.12, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}>
                   <button type="button" onClick={() => setOpen(i)} aria-label={`Open ${o.name}`}
                     className="group flex h-full w-full flex-col overflow-hidden border border-line bg-espresso text-left transition duration-500 hover:-translate-y-1 hover:border-ember/70 hover:shadow-[0_30px_80px_-30px_rgba(232,90,24,0.6)]">
                     <div className="relative aspect-[4/5] overflow-hidden bg-cocoa">
                       <FlatLay outfit={o} />
-                      {photos[0] && (
-                        <span className="absolute right-3 top-3 flex items-center gap-2 rounded-full bg-espresso/85 py-1 pl-1 pr-3 text-xs text-ivory/90 shadow-lg">
-                          <img src={photos[0].image_url!} alt="" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.style.display = 'none' }} className="size-8 rounded-full object-cover" />
-                          FitCheck Pick
-                        </span>
-                      )}
                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-espresso/70 via-transparent to-transparent" />
                       <p className="absolute left-4 top-3 font-display text-4xl italic text-ivory drop-shadow">0{i + 1}</p>
                       <span className="absolute bottom-3 left-4 text-xs uppercase tracking-[0.18em] text-ivory/90">{o.pieces.length} pieces{o.products?.length ? ` · ${o.products.length} FitCheck Pick${o.products.length === 1 ? '' : 's'}` : ''}</span>
@@ -317,7 +310,7 @@ export function Looks() {
             })}
           </ul>
           <p className="mt-6 text-xs text-ivory-muted">
-            Each look is shown piece by piece in its recommended colours. Open a look to shop every item, compare demo prices and see real FitCheck Picks from Meesho. Every set is kept in your history on the Profile page.
+            Each look is shown piece by piece: FitCheck Picks are real products on Meesho, and pieces marked Demo use stock photos. Open a look to shop every item and compare demo prices. Every set is kept in your history on the Profile page.
           </p>
           {saveLookError && <p role="alert" className="mt-3 text-sm text-danger">{saveLookError}</p>}
           <OutfitDetail outfit={open != null ? recs.outfits[open] : null} media={MEDIA.silkTexture} index={open ?? 0} onClose={closeDetail} budget={{ min: prefs.budget_min_inr, max: prefs.budget_max_inr }}
