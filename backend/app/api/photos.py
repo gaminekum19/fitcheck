@@ -20,6 +20,7 @@ PEXELS = "https://api.pexels.com/v1/search"
 UTM = "utm_source=fitcheck&utm_medium=referral"  # Unsplash asks apps to tag attribution links
 TTL = 24 * 3600
 _cache: dict[tuple[str, str, str], tuple[float, dict | None]] = {}
+_last_error: dict[str, int | None] = {"status": None}  # last non-200 from the photo service, for the health of this feature
 
 
 class PhotoQuery(BaseModel):
@@ -127,6 +128,7 @@ async def _search(client: httpx.AsyncClient, provider: str, key: str, q: str, co
         except httpx.HTTPError:
             return None
         if r.status_code != 200:
+            _last_error["status"] = r.status_code
             return None  # rate limit or bad key: show no photo rather than a wrong one, and retry later
         photo = pick(r.json(), q)
         if photo:
@@ -150,4 +152,4 @@ async def photos(body: PhotosIn, settings: Settings = Depends(get_settings)) -> 
         return {"configured": False, "photos": {}}
     async with httpx.AsyncClient(timeout=8) as client:
         found = await asyncio.gather(*(_search(client, prov[0], prov[1], i.query, i.color) for i in body.items))
-    return {"configured": True, "photos": {i.key: f for i, f in zip(body.items, found)}}
+    return {"configured": True, "photos": {i.key: f for i, f in zip(body.items, found)}, "last_error": _last_error["status"]}

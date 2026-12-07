@@ -8,7 +8,24 @@ export type StockPhoto = {
 }
 
 type Entry = StockPhoto | null
-const cache = new Map<string, Entry>()
+const STORE = 'fitcheck-photos-v1'
+const WEEK = 7 * 24 * 3600 * 1000
+
+/** Found photos are kept in the browser for a week, so repeat visits don't use up the free photo quota. */
+function loadStored(): Map<string, Entry> {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE) ?? '{}') as Record<string, { p: StockPhoto; t: number }>
+    return new Map(Object.entries(raw).filter(([, v]) => Date.now() - v.t < WEEK).map(([k, v]) => [k, v.p]))
+  } catch { return new Map() }
+}
+function store(query: string, p: StockPhoto) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE) ?? '{}') as Record<string, { p: StockPhoto; t: number }>
+    raw[query] = { p, t: Date.now() }
+    localStorage.setItem(STORE, JSON.stringify(raw))
+  } catch { /* storage full or blocked: fine, just not remembered */ }
+}
+const cache = loadStored()
 const waiting = new Map<string, ((p: Entry) => void)[]>()
 let queue: { query: string; color?: string }[] = []
 let timer: number | undefined
@@ -29,6 +46,7 @@ async function flush() {
     const p = photos[b.query] ?? null
     // Only remember real answers, so a rate-limited miss is retried on the next visit.
     if (b.query in photos) cache.set(b.query, p)
+    if (p) store(b.query, p)
     for (const cb of waiting.get(b.query) ?? []) cb(p)
     waiting.delete(b.query)
   }
