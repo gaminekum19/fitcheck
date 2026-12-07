@@ -1,9 +1,12 @@
-import { AnimatePresence, motion, useMotionValue, useSpring, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { Heart, Lightbulb, Search, X } from 'lucide-react'
-import { useEffect, useRef, type PointerEvent } from 'react'
+import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import type { Outfit } from '@/lib/api'
 import type { Media } from '@/lib/media'
+import { demoProduct } from '@/lib/demoProducts'
+import { DemoItemCard } from '@/components/demo/DemoItemCard'
+import { FlatLay } from '@/components/demo/FlatLay'
 
 const SLOT_CATEGORY: Record<string, string> = { shoes: 'footwear', accessory: 'accessories' }
 
@@ -20,41 +23,8 @@ export const SLOT_LABEL: Record<string, string> = {
   top: 'Top', bottom: 'Bottom', dress: 'Dress', set: 'Set', layer: 'Layer', shoes: 'Shoes', accessory: 'Accessory', saree: 'Saree',
 }
 
-/** Image Zoom: the photo magnifies toward the pointer. */
-function ZoomImage({ media, photo }: { media: Media; photo?: { src: string; alt: string } }) {
-  const reduce = useReducedMotion()
-  const ox = useMotionValue(0.5)
-  const oy = useMotionValue(0.5)
-  const s = useMotionValue(1)
-  const scale = useSpring(s, { stiffness: 120, damping: 20 })
-  const move = (e: PointerEvent<HTMLDivElement>) => {
-    const r = e.currentTarget.getBoundingClientRect()
-    ox.set((e.clientX - r.left) / r.width)
-    oy.set((e.clientY - r.top) / r.height)
-  }
-  return (
-    <div
-      className="grain relative h-[42vh] cursor-zoom-in overflow-hidden md:h-full"
-      onPointerMove={reduce ? undefined : move}
-      onPointerEnter={() => !reduce && s.set(1.6)}
-      onPointerLeave={() => s.set(1)}
-    >
-      <motion.div
-        className="absolute inset-0"
-        initial={{ scale: 1.3, filter: 'blur(18px)' }}
-        animate={{ scale: 1, filter: 'blur(0px)' }}
-        transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-      >
-        <motion.img src={photo?.src ?? media.src} alt={photo?.alt ?? ''} referrerPolicy="no-referrer" className="size-full object-cover" style={{ scale, originX: ox, originY: oy }} />
-      </motion.div>
-      {photo && <p className="absolute bottom-4 left-4 z-10 rounded-full bg-espresso/80 px-3 py-1 text-[0.6rem] uppercase tracking-[0.2em] text-ember">FitCheck Pick · {photo.alt}</p>}
-      <div className="absolute inset-0 bg-gradient-to-t from-espresso/80 via-transparent to-transparent md:bg-gradient-to-r md:from-transparent md:via-transparent md:to-espresso/60" />
-    </div>
-  )
-}
-
 /** Outfit Details: a full-screen panel that zooms in with a motion blur. */
-export function OutfitDetail({ outfit, media, index, onClose, saved, onToggleSave }: {
+export function OutfitDetail({ outfit, index, onClose, saved, onToggleSave }: {
   outfit: Outfit | null; media: Media; index: number; onClose: () => void; budget?: { min?: number | null; max?: number | null }
   /** Module 8: when given, a Save button appears. */
   saved?: boolean; onToggleSave?: () => void
@@ -91,7 +61,7 @@ export function OutfitDetail({ outfit, media, index, onClose, saved, onToggleSav
             transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
           >
-            <ZoomImage media={media} photo={(() => { const x = outfit.products?.find((q) => q.image_url); return x ? { src: x.image_url!, alt: x.name } : undefined })()} />
+            <div className="relative h-[42vh] md:h-full"><FlatLay outfit={outfit} /><p className="absolute bottom-3 left-3 rounded-full bg-espresso/80 px-3 py-1 text-xs uppercase tracking-[0.16em] text-ivory/85">The look, piece by piece</p></div>
             <div className="relative flex flex-col p-7 md:overflow-y-auto md:p-12">
               <button ref={closeRef} type="button" onClick={onClose} aria-label="Close outfit details"
                 className="absolute right-5 top-5 grid size-11 place-items-center rounded-full border border-ivory/30 transition hover:rotate-90 hover:border-ember hover:text-ember">
@@ -122,37 +92,44 @@ export function OutfitDetail({ outfit, media, index, onClose, saved, onToggleSav
                 <Lightbulb className="mt-0.5 size-4 shrink-0 text-ember" aria-hidden />{outfit.tip}
               </p>
               <div className="mt-10">
-                <p className="flex items-center gap-2 text-[0.7rem] font-medium uppercase tracking-[0.22em] text-caramel"><Search className="size-3.5" aria-hidden /> Shop this look · FitCheck Picks</p>
-                <ul className="mt-4 space-y-5">
+                <p className="flex items-center gap-2 text-sm font-medium uppercase tracking-[0.18em] text-caramel"><Search className="size-4" aria-hidden /> Shop this look</p>
+                <p className="mt-2 text-sm text-ivory-muted">Every piece of the outfit, plus real FitCheck Picks from our catalogue where one fits.</p>
+                <ul className="mt-5 space-y-8">
                   {outfit.pieces.map((p) => {
                     const picks = productsForPiece(outfit, p)
                     return (
-                      <li key={'s' + p.slot + p.item} className="border-b border-line pb-5">
-                        <p className="text-xs uppercase tracking-[0.18em] text-caramel">{SLOT_LABEL[p.slot] ?? p.slot}</p>
-                        <p className="mt-1 text-base">{p.colour && <span className="capitalize">{p.colour} </span>}{p.item}</p>
+                      <li key={'s' + p.slot + p.item}>
+                        <p className="mb-2 text-xs uppercase tracking-[0.18em] text-caramel">{SLOT_LABEL[p.slot] ?? p.slot}</p>
+                        <DemoItemCard p={demoProduct(p, outfit.occasion)} />
                         {picks.length > 0 && (
-                          <ul className="mt-3 flex gap-3 overflow-x-auto pb-1">
-                            {picks.map((x) => (
-                              <li key={x.id} className="w-40 shrink-0">
-                                <a href={x.link} target="_blank" rel="sponsored noopener noreferrer" className="group block" aria-label={`${x.name}, affiliate link, opens in a new tab`}>
-                                  <span className="relative block aspect-[3/4] overflow-hidden border border-line bg-cocoa">
-                                    <span className="absolute left-1 top-1 z-10 rounded-full bg-ember px-1.5 py-0.5 text-[0.6rem] font-medium uppercase tracking-[0.12em] text-espresso">FitCheck Pick</span>
-                                    {x.image_url && <img src={x.image_url} alt="" loading="lazy" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.style.display = 'none' }} className="size-full object-cover transition duration-500 group-hover:scale-105" />}
-                                  </span>
-                                  <span className="mt-2 line-clamp-2 block text-sm leading-snug text-ivory/85 group-hover:text-ember">{x.name}</span>
-                                  <span className="flex items-baseline gap-1.5"><span className="font-display text-lg">{x.price_inr != null ? `₹${x.price_inr}` : 'See price'}</span><span className="text-xs uppercase tracking-[0.12em] text-ivory-muted">Meesho</span></span>
-                                  {x.why.map((w) => <span key={w} className="block text-xs leading-snug text-ivory-muted">· {w}</span>)}
-                                </a>
-                              </li>
-                            ))}
-                          </ul>
+                          <div className="mt-3 border-l-2 border-ember bg-ember/5 p-4">
+                            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-ember">Our Pick for You · real product</p>
+                            <ul className="mt-3 space-y-3">
+                              {picks.map((x) => (
+                                <li key={x.id}>
+                                  <a href={x.link} target="_blank" rel="sponsored noopener noreferrer" className="group flex gap-4" aria-label={`${x.name}, FitCheck Pick on Meesho, affiliate link, opens in a new tab`}>
+                                    <span className="relative block aspect-[3/4] w-24 shrink-0 overflow-hidden border border-line bg-cocoa">
+                                      <span className="absolute left-1 top-1 z-10 rounded-full bg-ember px-1.5 py-0.5 text-[0.55rem] font-semibold uppercase tracking-[0.1em] text-espresso">FitCheck Pick</span>
+                                      {x.image_url && <img src={x.image_url} alt="" loading="lazy" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.style.display = 'none' }} className="size-full object-cover transition duration-500 group-hover:scale-105" />}
+                                    </span>
+                                    <span className="min-w-0">
+                                      <span className="line-clamp-2 block text-base leading-snug group-hover:text-ember">{x.name}</span>
+                                      <span className="mt-1 flex items-baseline gap-2"><span className="font-display text-xl">{x.price_inr != null ? `₹${x.price_inr}` : 'See price'}</span><span className="text-xs uppercase tracking-[0.12em] text-ivory-muted">Meesho</span></span>
+                                      <span className="mt-1 block text-xs capitalize text-ivory-muted">{x.category} · {x.colour}</span>
+                                      {x.why.map((w) => <span key={w} className="block text-sm leading-snug text-ivory/75">· {w}</span>)}
+                                      <span className="mt-1.5 inline-block text-xs uppercase tracking-[0.14em] text-ember">View on Meesho →</span>
+                                    </span>
+                                  </a>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
                         )}
                       </li>
                     )
                   })}
                 </ul>
-                {!(outfit.products?.length) && <p className="mt-3 text-sm text-ivory-muted">No FitCheck Picks match this look yet. Try “Show other ideas” or another occasion.</p>}
-                <p className="mt-3 text-[0.68rem] text-ivory-muted">FitCheck Picks are real Meesho products from our catalogue, chosen for your shape, colours and preferences. Affiliate links: FitCheck may earn a commission and your price is unchanged. Prices are as listed on Meesho when added and may change.</p>
+                <p className="mt-6 text-xs leading-relaxed text-ivory-muted">Illustrations and the Demo Price Comparison are samples to show how the outfit could be shopped: they are not live retailer prices or exact listings. “Shop on” buttons open each store's search results. FitCheck Picks are real Meesho products from our catalogue with their listed price; their links are affiliate links, so FitCheck may earn a commission at no extra cost to you.</p>
               </div>
             </div>
           </motion.div>

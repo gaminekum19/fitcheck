@@ -89,7 +89,7 @@ async def create_recommendations(
     catalogue = load_products()
     if catalogue:
         # Outfit formulas are womenswear today, so men's items are left out of these looks.
-        attach_products(result, profile, catalogue, gender="women")
+        attach_products(result, profile, catalogue, per_outfit=2, gender="women")
     if not b or not c:
         result["notes"].insert(0, "Your body shape or colours aren't saved yet, so these ideas are less personal. Set them on the Analyze page.")
 

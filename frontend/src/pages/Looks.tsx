@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { TextMaskReveal } from '@/components/motion/TextMaskReveal'
 import { OutfitDetail, SLOT_LABEL } from '@/components/OutfitDetail'
+import { FlatLay } from '@/components/demo/FlatLay'
 import { MEDIA, OCCASION_MEDIA } from '@/lib/media'
 import { Button, buttonVariants } from '@/components/ui/Button'
 import { getRecommendations, saveLook, unsaveLook, type Recommendations } from '@/lib/api'
@@ -290,19 +291,16 @@ export function Looks() {
                   <button type="button" onClick={() => setOpen(i)} aria-label={`Open ${o.name}`}
                     className="group flex h-full w-full flex-col overflow-hidden border border-line bg-espresso text-left transition duration-500 hover:-translate-y-1 hover:border-ember/70 hover:shadow-[0_30px_80px_-30px_rgba(232,90,24,0.6)]">
                     <div className="relative aspect-[4/5] overflow-hidden bg-cocoa">
-                      {photos.length ? (
-                        <div className={cn('grid size-full gap-0.5', photos.length > 1 && 'grid-cols-[2fr_1fr] grid-rows-2')}>
-                          {photos.map((x, k) => (
-                            <img key={x.id} src={x.image_url!} alt={x.name} loading="lazy" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.style.visibility = 'hidden' }}
-                              className={cn('size-full object-cover transition duration-700 group-hover:scale-105', k === 0 && photos.length > 1 && 'row-span-2', photos.length === 2 && k === 1 && 'row-span-2')} />
-                          ))}
-                        </div>
-                      ) : (
-                        <div className="relative size-full"><img src={MEDIA.silkTexture.src} alt="" aria-hidden className="size-full object-cover opacity-60" /><span className="absolute inset-0 grid place-items-center px-6 text-center font-display text-2xl italic text-ivory/80">{o.name}</span></div>
+                      <FlatLay outfit={o} />
+                      {photos[0] && (
+                        <span className="absolute right-3 top-3 flex items-center gap-2 rounded-full bg-espresso/85 py-1 pl-1 pr-3 text-xs text-ivory/90 shadow-lg">
+                          <img src={photos[0].image_url!} alt="" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.style.display = 'none' }} className="size-8 rounded-full object-cover" />
+                          FitCheck Pick
+                        </span>
                       )}
                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-espresso/70 via-transparent to-transparent" />
                       <p className="absolute left-4 top-3 font-display text-4xl italic text-ivory drop-shadow">0{i + 1}</p>
-                      <span className="absolute bottom-3 left-4 text-xs uppercase tracking-[0.18em] text-ivory/90">{photos.length ? `${o.products!.length} FitCheck Pick${o.products!.length === 1 ? '' : 's'}` : 'No matching pick yet'}</span>
+                      <span className="absolute bottom-3 left-4 text-xs uppercase tracking-[0.18em] text-ivory/90">{o.pieces.length} pieces{o.products?.length ? ` · ${o.products.length} FitCheck Pick${o.products.length === 1 ? '' : 's'}` : ''}</span>
                     </div>
                     <div className="flex flex-1 flex-col p-7">
                       <h3 className="display text-4xl">{o.name}</h3>
@@ -319,7 +317,7 @@ export function Looks() {
             })}
           </ul>
           <p className="mt-6 text-xs text-ivory-muted">
-            Photos are FitCheck Picks: real Meesho products from our catalogue (affiliate links). Open a look to shop matching products or save it. Every set is kept in your history on the Profile page.
+            Each look is shown piece by piece in its recommended colours. Open a look to shop every item, compare demo prices and see real FitCheck Picks from Meesho. Every set is kept in your history on the Profile page.
           </p>
           {saveLookError && <p role="alert" className="mt-3 text-sm text-danger">{saveLookError}</p>}
           <OutfitDetail outfit={open != null ? recs.outfits[open] : null} media={MEDIA.silkTexture} index={open ?? 0} onClose={closeDetail} budget={{ min: prefs.budget_min_inr, max: prefs.budget_max_inr }}

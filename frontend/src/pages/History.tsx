@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { OutfitDetail, SLOT_LABEL } from '@/components/OutfitDetail'
+import { FlatLay } from '@/components/demo/FlatLay'
 import { deleteHistoryItem, listHistory, listSaved, saveLook, unsaveLook, type HistoryItem, type Outfit, type SavedLook } from '@/lib/api'
 import { useAuth } from '@/lib/auth-context'
 import { MEDIA } from '@/lib/media'
@@ -62,14 +63,12 @@ export function History() {
             </div>
             <ul className="mt-6 grid gap-5 md:grid-cols-3">
               {h.outfits.map((o, i) => {
-                const photo = o.products?.find((x) => x.image_url)
                 return (
                   <li key={o.name + i}>
                     <button type="button" onClick={() => setOpen({ rec: h.id, index: i, outfit: o })}
                       className="group flex h-full w-full flex-col overflow-hidden border border-line text-left transition hover:-translate-y-1 hover:border-ember/70">
                       <span className="relative block aspect-[4/3] overflow-hidden bg-cocoa">
-                        <img src={MEDIA.silkTexture.src} alt="" aria-hidden className="absolute inset-0 size-full object-cover opacity-50" />
-                        {photo && <img src={photo.image_url!} alt={photo.name} loading="lazy" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.style.display = 'none' }} className="relative size-full object-cover transition duration-700 group-hover:scale-105" />}
+                        <FlatLay outfit={o} />
                         {savedId(h.id, i) && <span className="absolute right-3 top-3 rounded-full bg-ember px-2.5 py-1 text-xs font-medium text-espresso">Saved</span>}
                       </span>
                       <span className="flex flex-1 flex-col p-5">

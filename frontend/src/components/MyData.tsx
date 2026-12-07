@@ -2,6 +2,7 @@ import { Heart, History, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { OutfitDetail } from '@/components/OutfitDetail'
+import { FlatLay } from '@/components/demo/FlatLay'
 import { Button, buttonVariants } from '@/components/ui/Button'
 import {
   deleteHistoryItem, deleteMyAccount, deleteMyData, getSummary, listHistory, listSaved, unsaveLook,
@@ -15,12 +16,9 @@ const when = (iso: string | null) =>
   iso ? new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : ''
 
 function Thumb({ outfit }: { outfit: Outfit }) {
-  const photo = outfit.products?.find((x) => x.image_url)
   return (
     <span className="relative block aspect-[4/5] overflow-hidden bg-cocoa">
-      <img src={MEDIA.silkTexture.src} alt="" aria-hidden className="absolute inset-0 size-full object-cover opacity-50" />
-      {photo && <img src={photo.image_url!} alt={photo.name} loading="lazy" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.style.display = 'none' }} className="relative size-full object-cover transition duration-700 group-hover:scale-105" />}
-      <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-espresso/80 via-transparent to-transparent" />
+      <FlatLay outfit={outfit} />
     </span>
   )
 }

@@ -168,7 +168,7 @@ def attach_products(result: dict, p: Profile, catalogue: tuple[Product, ...], pe
     picks: list[list[tuple[float, dict]]] = [[] for _ in outfits]
     cats: list[dict[str, int]] = [{} for _ in outfits]
     for score, li, prod, why in cands:
-        if prod.id in used or len(picks[li]) >= per_outfit or cats[li].get(prod.category, 0) >= 2:
+        if prod.id in used or len(picks[li]) >= per_outfit or cats[li].get(prod.category, 0) >= (1 if per_outfit <= 2 else 2):
             continue
         used.add(prod.id)
         picks[li].append((score, _public(prod, why)))
