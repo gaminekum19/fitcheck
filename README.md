@@ -75,9 +75,5 @@ render.yaml        one-click Render deploy
 - Product links are affiliate links: FitCheck may earn a commission and the shopper's price is unchanged.
 - The free backend sleeps when idle, so the first request after a quiet spell takes about a minute.
 
-## Images
 
-Some page images are placeholders. Replace them in `frontend/src/assets/` with photography you have the rights to before a commercial launch.
-
----
 
