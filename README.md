@@ -2,6 +2,8 @@
 
 **An AI fashion stylist and smart shopping assistant.** Upload a photo, and FitCheck estimates your body shape and skin undertone, builds complete outfits for the occasion you choose, explains why each one suits you, and links you to real products you can buy.
 
+**Live demo: [fitcheck.kumkum19022005.workers.dev](https://fitcheck.kumkum19022005.workers.dev/)** (the free backend sleeps when idle, so the first load can take about a minute)
+
 ![FitCheck home page](docs/home.jpg)
 
 ## What FitCheck does
